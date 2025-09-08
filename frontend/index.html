@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock-It</title>
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .entry-form input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        .suggestions {
+            list-style-type: none;
+            padding: 0;
+        }
+        .suggestions li {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .suggestions li:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Clock-It</h1>
+        <div class="entry-form">
+            <input list="project-suggestions" id="project" name="project" placeholder="Project">
+            <datalist id="project-suggestions"></datalist>
+
+            <input list="task-suggestions" id="task" name="task" placeholder="Task Name">
+            <datalist id="task-suggestions"></datalist>
+
+            <input list="category-suggestions" id="category" name="category" placeholder="Category">
+            <datalist id="category-suggestions"></datalist>
+
+            <input list="duration-suggestions" id="duration" name="duration" placeholder="Duration (h)">
+            <datalist id="duration-suggestions"></datalist>
+        </div>
+        <button id="export-csv">Export to CSV</button>
+    </div>
+
+    <script>
+        const projectInput = document.getElementById('project');
+        const taskInput = document.getElementById('task');
+        const categoryInput = document.getElementById('category');
+        const durationInput = document.getElementById('duration');
+
+        const projectSuggestions = document.getElementById('project-suggestions');
+        const taskSuggestions = document.getElementById('task-suggestions');
+        const categorySuggestions = document.getElementById('category-suggestions');
+        const durationSuggestions = document.getElementById('duration-suggestions');
+
+        async function getSuggestions() {
+            const currentEntry = {
+                project: projectInput.value,
+                task: taskInput.value,
+                category: categoryInput.value,
+                duration: durationInput.value
+            };
+
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(currentEntry)
+            });
+
+            const suggestions = await response.json();
+            updateSuggestions(suggestions);
+        }
+
+        function updateSuggestions(suggestions) {
+            updateDatalist(projectSuggestions, suggestions.Project);
+            updateDatalist(taskSuggestions, suggestions['Task Name']);
+            updateDatalist(categorySuggestions, suggestions.Category);
+            updateDatalist(durationSuggestions, suggestions['Duration(h)'])
+        }
+
+        function updateDatalist(datalist, options) {
+            datalist.innerHTML = '';
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option;
+                datalist.appendChild(optionElement);
+            });
+        }
+
+        projectInput.addEventListener('input', getSuggestions);
+        taskInput.addEventListener('input', getSuggestions);
+        categoryInput.addEventListener('input', getSuggestions);
+        durationInput.addEventListener('input', getSuggestions);
+
+        // Export to CSV
+        const exportButton = document.getElementById('export-csv');
+        exportButton.addEventListener('click', () => {
+            const data = [
+                ['Project', 'Task Name', 'Category', 'Duration(h)'],
+                [projectInput.value, taskInput.value, categoryInput.value, durationInput.value]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + data.map(e => e.join(",")).join("\n");
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "clock_entry.csv");
+            document.body.appendChild(link); 
+            link.click();
+        });
+
+        // Initial suggestions
+        getSuggestions();
+    </script>
+</body>
+</html>

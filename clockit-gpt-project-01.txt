@@ -1,0 +1,7 @@
+I want to create smart and simple clocking application (web app I can run locally) based on analysis of past clocking data I have exported from my Organisation available here: C:\Users\timot\AmaliTech gGmbH\AmaliTech-Brock - Documents\00 AmaliTech INTERNAL\00 Project Admin\Clock-It\Brock\final-data . 
+
+The goal of the application is to speed up the process of entering "clocks" (i.e. timesheet entries) for users by predicting the next entry to be made (which can be one of the following fields): Employees, Task Name, Category, Project, Billability Status, Start Date, Start time, End Date, End Time, Duration(h), Duration (decimal). Ideally, there is a smart model or algorithm which has analysed past data to predict the next entries. Kindly train such a model/or algorithm on data through June 2025, so that I can test it using data from the future months. 
+
+The user experience should be that for each task entry, the app autosuggests the 10 most likely next entries, and I can confirm or select one or more entries. e.g. if I confirm the project, it should suggest values for the other fields, as I confirm project, start date, and task, it should suggest options for the duration. Note that the field Billability status is likely system generated and usually won't be editable by the user.
+
+Finally, provide a feature to export the csv of the data after it has been inputed and confirmed by the user. 
